@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Secret Santa des frères Raguet 🎅</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #c8102e; --red-d: #8f0b20; --green: #146b3a; --green-d: #0c4a27;
+    --cream: #fff6e5; --gold: #f6c343; --ink: #3a1d12;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: Nunito, system-ui, sans-serif; color: var(--ink); min-height: 100vh;
+    background-color: var(--red);
+    /* motif « pull tricoté » : petits losanges + points */
+    background-image:
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,.18) 2px, transparent 2.5px),
+      linear-gradient(45deg, rgba(0,0,0,.07) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.07) 75%),
+      linear-gradient(45deg, rgba(0,0,0,.07) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.07) 75%);
+    background-size: 28px 28px, 14px 14px, 14px 14px;
+    background-position: 0 0, 0 0, 7px 7px;
+  }
+  /* bandes tricotées en haut et en bas */
+  .knit { height: 46px; background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='46'%3E%3Crect width='48' height='46' fill='%23146b3a'/%3E%3Cg fill='%23fff6e5'%3E%3Cpath d='M0 0h48v5H0zM0 41h48v5H0z'/%3E%3Cpath d='M24 10l4 4-4 4-4-4zM24 28l4 4-4 4-4-4zM6 19l4 4-4 4-4-4zM42 19l4 4-4 4-4-4z'/%3E%3C/g%3E%3Cg fill='%23f6c343'%3E%3Crect x='22' y='21' width='4' height='4'/%3E%3C/g%3E%3C/svg%3E") repeat-x;
+    box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 22px 16px 40px; position: relative; z-index: 2; }
+  h1 { font-family: "Luckiest Guy", cursive; color: var(--cream); text-align: center; font-size: clamp(2rem, 8vw, 3rem); line-height: 1.05;
+       margin: 10px 0 4px; letter-spacing: .02em; text-shadow: 3px 3px 0 var(--green-d), 6px 6px 0 rgba(0,0,0,.18); }
+  .sub { text-align: center; color: var(--cream); font-weight: 800; margin: 0 0 18px; font-size: 1.05rem; }
+  .card { background: var(--cream); border-radius: 18px; padding: 20px 18px; margin: 16px 0; box-shadow: 0 6px 0 var(--red-d), 0 14px 30px rgba(0,0,0,.25);
+          border: 3px dashed rgba(200,16,46,.35); position: relative; }
+  .card h2 { font-family: "Luckiest Guy", cursive; color: var(--green); font-size: 1.45rem; margin: 0 0 10px; letter-spacing: .02em; font-weight: 400; }
+  .card p { margin: 6px 0; line-height: 1.45; }
+  .tag { position: absolute; top: -14px; right: 16px; background: var(--gold); color: var(--ink); font-weight: 800; font-size: .8rem;
+         padding: 4px 10px; border-radius: 6px; transform: rotate(4deg); box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+  .btn { font: 800 1.05rem Nunito, sans-serif; background: var(--green); color: #fff; border: 0; border-radius: 999px; padding: 12px 22px;
+         box-shadow: 0 4px 0 var(--green-d); cursor: pointer; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--green-d); }
+  .btn.red { background: var(--red); box-shadow: 0 4px 0 var(--red-d); }
+  .btn[disabled] { opacity: .6; }
+  .field { width: 100%; font: 1rem Nunito, sans-serif; padding: 11px 12px; border-radius: 12px; border: 2px solid #e6c9a8; background: #fff; color: var(--ink); }
+  .field:focus { outline: none; border-color: var(--green); }
+  label.lbl { display: block; font-weight: 800; margin: 12px 0 6px; font-size: .95rem; }
+  .row { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+  .muted { color: #8a6a55; font-size: .92rem; }
+  .ok { color: var(--green); font-weight: 800; min-height: 1.3em; }
+  .err { color: var(--red); font-weight: 800; min-height: 1.3em; }
+  ul.list { margin: 6px 0; padding-left: 22px; } ul.list li { margin: 4px 0; }
+  .center { text-align: center; }
+  /* code à 4 chiffres */
+  .pin { display: flex; gap: 10px; justify-content: center; margin: 14px 0; }
+  .pin input { width: 56px; height: 64px; text-align: center; font: 800 1.8rem Nunito, sans-serif; border-radius: 14px; border: 3px solid #e6c9a8; background: #fff; color: var(--ink); }
+  .pin input:focus { outline: none; border-color: var(--green); }
+  /* compte à rebours */
+  .count { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
+  .count div { background: var(--green); color: #fff; border-radius: 12px; padding: 8px 10px; min-width: 64px; text-align: center; box-shadow: 0 3px 0 var(--green-d); }
+  .count b { display: block; font-family: "Luckiest Guy", cursive; font-size: 1.7rem; font-weight: 400; line-height: 1.1; }
+  .count span { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+  /* cadeau à ouvrir */
+  .gift { width: 170px; height: 170px; margin: 18px auto 8px; position: relative; cursor: pointer; }
+  .gift .box { position: absolute; bottom: 0; left: 10px; width: 150px; height: 110px; background: var(--red); border-radius: 8px;
+               background-image: linear-gradient(90deg, transparent 64px, var(--gold) 64px, var(--gold) 86px, transparent 86px); box-shadow: 0 6px 0 var(--red-d); }
+  .gift .lid { position: absolute; top: 34px; left: 0; width: 170px; height: 34px; background: var(--red); border-radius: 8px; z-index: 2;
+               background-image: linear-gradient(90deg, transparent 74px, var(--gold) 74px, var(--gold) 96px, transparent 96px); box-shadow: 0 4px 0 var(--red-d);
+               transition: transform .8s cubic-bezier(.3,1.6,.5,1), opacity .8s; }
+  .gift .bow { position: absolute; top: -2px; left: 50%; width: 70px; height: 40px; margin-left: -35px; }
+  .gift .bow::before, .gift .bow::after { content: ""; position: absolute; top: 4px; width: 32px; height: 30px; border: 8px solid var(--gold); border-radius: 50% 50% 0 50%; }
+  .gift .bow::before { left: 0; transform: rotate(-20deg); } .gift .bow::after { right: 0; transform: scaleX(-1) rotate(-20deg); }
+  .gift:not(.open) { animation: wiggle 2.2s ease-in-out infinite; }
+  .gift.open .lid { transform: translateY(-90px) rotate(-25deg); opacity: 0; }
+  @keyframes wiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-6deg); } 90% { transform: rotate(6deg); } 95% { transform: rotate(-3deg); } }
+  .reveal { font-family: "Luckiest Guy", cursive; font-size: clamp(2.4rem, 12vw, 3.6rem); color: var(--red); text-align: center; margin: 6px 0 0; font-weight: 400;
+            text-shadow: 3px 3px 0 var(--gold); opacity: 0; transform: scale(.4); transition: all .6s cubic-bezier(.3,1.6,.5,1) .3s; }
+  .reveal.show { opacity: 1; transform: none; }
+  .qa { background: #fff; border-radius: 12px; padding: 10px 12px; margin: 8px 0; border: 2px solid #f0dcc4; }
+  .qa .q { font-weight: 800; } .qa .a { margin-top: 4px; color: var(--green); }
+  .hidden { display: none !important; }
+  /* neige */
+  .snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .snow i { position: absolute; top: -10px; width: 8px; height: 8px; background: #fff; border-radius: 50%; opacity: .8; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translate3d(var(--dx, 20px), 105vh, 0); } }
+  @media (prefers-reduced-motion: reduce) { .snow, .gift:not(.open) { animation: none; display: none; } .gift:not(.open) { display: block; } }
+  footer { text-align: center; color: var(--cream); font-size: .85rem; margin-top: 24px; opacity: .9; }
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="knit"></div>
+<main class="wrap">
+  <h1>Secret Santa<br>des frères Raguet</h1>
+  <p class="sub" id="hello">🎅 Ho ho ho !</p>
+
+  <!-- chargement / erreurs -->
+  <section class="card center" id="vLoad"><p>Le Père Noël cherche ta lettre… 🦌</p></section>
+  <section class="card center hidden" id="vBad">
+    <h2>Oups, lien incomplet</h2>
+    <p>Ce site ne marche qu'avec ton <b>lien personnel</b>, reçu par e-mail. Ouvre-le directement depuis l'e-mail.</p>
+  </section>
+
+  <!-- code à 4 chiffres -->
+  <section class="card center hidden" id="vPin">
+    <span class="tag">top secret</span>
+    <h2 id="pinTitle">Choisis ton code secret</h2>
+    <p id="pinText">4 chiffres, pour que personne ne puisse fouiner avec ton lien. Retiens-le bien !</p>
+    <form id="pinForm" autocomplete="off">
+      <div class="pin">
+        <input inputmode="numeric" maxlength="1" aria-label="Chiffre 1"><input inputmode="numeric" maxlength="1" aria-label="Chiffre 2">
+        <input inputmode="numeric" maxlength="1" aria-label="Chiffre 3"><input inputmode="numeric" maxlength="1" aria-label="Chiffre 4">
+      </div>
+      <button class="btn" type="submit" id="pinBtn">Valider</button>
+      <p class="err" id="pinErr"></p>
+    </form>
+  </section>
+
+  <!-- espace perso -->
+  <div class="hidden" id="vMain">
+    <section class="card center">
+      <h2>Échange des cadeaux</h2>
+      <p id="dateTxt">Le 24 décembre au soir 🎄</p>
+      <div class="count" id="count"></div>
+    </section>
+
+    <section class="card center">
+      <span class="tag">à ouvrir</span>
+      <h2>Ton tirage</h2>
+      <p class="muted" id="giftHint">Touche le cadeau pour découvrir à qui tu offres…</p>
+      <div class="gift" id="gift" role="button" tabindex="0" aria-label="Ouvrir le cadeau"><div class="lid"><div class="bow"></div></div><div class="box"></div></div>
+      <p class="reveal" id="reveal"></p>
+      <p class="muted hidden" id="revealTxt">Chut ! 🤫 Ne le dis à personne.</p>
+    </section>
+
+    <section class="card hidden" id="cardCible">
+      <h2>La liste d'envies de <span class="cibleNom"></span></h2>
+      <div id="cibleEnvies"></div>
+    </section>
+
+    <section class="card hidden" id="cardAsk">
+      <h2>Question anonyme à <span class="cibleNom"></span></h2>
+      <p class="muted">Une hésitation ? Pose-lui une question : il verra « ton Père Noël secret demande… », sans savoir que c'est toi.</p>
+      <form id="askForm">
+        <textarea class="field" id="askQ" rows="2" maxlength="400" placeholder="Ex. : plutôt rhum ou whisky ? Tu fais quelle pointure ?"></textarea>
+        <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn red" type="submit">Envoyer la question</button></div>
+        <p class="ok" id="askOk"></p>
+      </form>
+      <div id="posees"></div>
+    </section>
+
+    <section class="card">
+      <span class="tag">pour ton Père Noël</span>
+      <h2>Ma liste d'envies</h2>
+      <p class="muted">Seul ton Père Noël secret la verra. Mets des idées, des liens, des marques…</p>
+      <form id="wishForm">
+        <label class="lbl">Mes idées de cadeaux</label>
+        <div id="ideas"></div>
+        <label class="lbl" for="wTaille">Mes tailles (vêtements, chaussures…)</label>
+        <input class="field" id="wTaille" maxlength="120" placeholder="Ex. : T-shirt M, pointure 43">
+        <label class="lbl" for="wPas">Ce que je n'aime pas / ce que j'ai déjà</label>
+        <textarea class="field" id="wPas" rows="2" maxlength="300" placeholder="Ex. : pas de bougies, j'ai déjà un AirPods"></textarea>
+        <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="submit" id="wishBtn">Enregistrer ma liste</button></div>
+        <p class="ok" id="wishOk"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Questions de ton Père Noël secret</h2>
+      <div id="recues"><p class="muted">Pas encore de question. Ça viendra… 👀</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Les règles</h2>
+      <ul class="list">
+        <li>Chacun offre <b>un cadeau</b> au frère qu'il a tiré, et en reçoit un.</li>
+        <li>Personne ne connaît le tirage des autres, pas même Sacha qui a fait le site.</li>
+        <li>On garde le secret jusqu'à l'échange des cadeaux 🤐</li>
+      </ul>
+    </section>
+  </div>
+  <footer>Fait avec 🎄 et un pull moche</footer>
+</main>
+<div class="knit"></div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbw-6OiIF7KnorG0Cd6-jqJWyEWIRc5esvRZ5Xw2uWvWZmINZJIwTkENEiMmmWyv3kon/exec";
+const $ = id => document.getElementById(id);
+const tok = new URLSearchParams(location.search).get("t") || "";
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+                del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
+let pin = store.get("santa_pin_" + tok) || "";
+let state = null;
+
+function show(id) { ["vLoad", "vBad", "vPin", "vMain"].forEach(v => $(v).classList.toggle("hidden", v !== id)); }
+function text(el, s) { el.textContent = s == null ? "" : String(s); return el; }
+function mk(tag, cls, s) { const e = document.createElement(tag); if (cls) e.className = cls; if (s != null) e.textContent = s; return e; }
+
+async function api(action, extra) {
+  const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(Object.assign({ action, t: tok, pin }, extra || {})) });
+  return r.json();
+}
+
+// ---------- neige ----------
+(function snow() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const s = $("snow");
+  for (let i = 0; i < 40; i++) {
+    const f = document.createElement("i"), size = 3 + Math.random() * 6;
+    f.style.left = Math.random() * 100 + "vw"; f.style.width = f.style.height = size + "px";
+    f.style.animationDuration = 6 + Math.random() * 8 + "s"; f.style.animationDelay = -Math.random() * 14 + "s";
+    f.style.setProperty("--dx", (Math.random() * 60 - 30) + "px"); f.style.opacity = .4 + Math.random() * .5;
+    s.appendChild(f);
+  }
+})();
+
+// ---------- démarrage ----------
+async function load() {
+  if (!tok) return show("vBad");
+  try {
+    const res = await api("santa_me");
+    handle(res);
+  } catch (e) {
+    show("vLoad"); text(document.querySelector("#vLoad p"), "Le traîneau a un souci de connexion. Recharge la page dans un instant 🛷");
+  }
+}
+function handle(res) {
+  if (res.error === "bad_link") return show("vBad");
+  if (res.nom) text($("hello"), "🎅 Salut " + res.nom + " !");
+  if (res.needPin || res.error === "wrong_pin") {
+    const creating = res.needPin === "create";
+    if (!creating) { store.del("santa_pin_" + tok); pin = ""; }
+    text($("pinTitle"), creating ? "Choisis ton code secret" : "Ton code secret");
+    text($("pinText"), creating ? "4 chiffres, pour que personne ne puisse fouiner avec ton lien. Retiens-le bien !" : "Tape les 4 chiffres que tu as choisis la première fois.");
+    $("pinForm").dataset.mode = creating ? "create" : "enter";
+    text($("pinErr"), res.error === "wrong_pin" ? "Mauvais code, réessaie." : "");
+    show("vPin"); clearPin();
+    return;
+  }
+  if (res.ok) { state = res; render(); show("vMain"); return; }
+  const msg = "Le traîneau a eu un souci (" + (res.error || "?") + "). Réessaie dans un instant 🛷";
+  if (!$("vPin").classList.contains("hidden")) text($("pinErr"), msg); else { show("vLoad"); text(document.querySelector("#vLoad p"), msg); }
+}
+
+// ---------- code à 4 chiffres ----------
+const pins = [...document.querySelectorAll(".pin input")];
+function clearPin() { pins.forEach(p => p.value = ""); setTimeout(() => pins[0].focus(), 50); }
+pins.forEach((p, i) => {
+  p.addEventListener("input", () => { p.value = p.value.replace(/\D/g, "").slice(-1); if (p.value && pins[i + 1]) pins[i + 1].focus(); if (pins.every(x => x.value)) $("pinForm").requestSubmit(); });
+  p.addEventListener("keydown", e => { if (e.key === "Backspace" && !p.value && pins[i - 1]) pins[i - 1].focus(); });
+  p.addEventListener("paste", e => { const d = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 4); if (d.length === 4) { e.preventDefault(); d.split("").forEach((c, k) => pins[k].value = c); $("pinForm").requestSubmit(); } });
+});
+$("pinForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const code = pins.map(p => p.value).join("");
+  if (!/^\d{4}$/.test(code)) return text($("pinErr"), "Il faut 4 chiffres.");
+  $("pinBtn").disabled = true; text($("pinErr"), "");
+  pin = code;
+  try {
+    const res = await api($("pinForm").dataset.mode === "create" ? "santa_pin" : "santa_me");
+    if (res.ok) store.set("santa_pin_" + tok, pin);
+    handle(res);
+  } catch (x) { text($("pinErr"), "Problème de connexion, réessaie."); }
+  $("pinBtn").disabled = false;
+});
+
+// ---------- affichage ----------
+function render() {
+  const s = state;
+  document.querySelectorAll(".cibleNom").forEach(e => text(e, s.cible));
+  // tirage : déjà ouvert sur cet appareil ?
+  if (store.get("santa_open_" + tok)) openGift(true);
+  // envies de la cible
+  const ce = $("cibleEnvies"); ce.textContent = "";
+  const w = s.cibleEnvies || {};
+  if (!w.idees.length && !w.taille && !w.pas) ce.appendChild(mk("p", "muted", s.cible + " n'a pas encore rempli sa liste. Repasse plus tard, ou pose-lui une question anonyme 😉"));
+  else {
+    if (w.idees.length) { const ul = mk("ul", "list"); w.idees.forEach(x => ul.appendChild(linkify(mk("li"), x))); ce.appendChild(ul); }
+    if (w.taille) { const p = mk("p"); p.appendChild(mk("b", "", "Tailles : ")); p.appendChild(document.createTextNode(w.taille)); ce.appendChild(p); }
+    if (w.pas) { const p = mk("p"); p.appendChild(mk("b", "", "N'aime pas / a déjà : ")); p.appendChild(document.createTextNode(w.pas)); ce.appendChild(p); }
+  }
+  // mes envies
+  const ideas = $("ideas");
+  if (!ideas.children.length || !$("wishForm").dataset.touched) {
+    ideas.textContent = "";
+    const list = (s.mesEnvies.idees || []).slice();
+    while (list.length < 5) list.push("");
+    list.forEach((v, i) => { const inp = mk("input", "field"); inp.maxLength = 200; inp.value = v; inp.placeholder = ["Ex. : un bon resto", "Ex. : le dernier Astérix", "Ex. : une bouteille de rhum", "Idée 4", "Idée 5"][i] || "Idée"; inp.style.marginBottom = "8px"; ideas.appendChild(inp); });
+    $("wTaille").value = s.mesEnvies.taille || ""; $("wPas").value = s.mesEnvies.pas || "";
+  }
+  // questions posées
+  const po = $("posees"); po.textContent = "";
+  (s.posees || []).forEach(x => { const d = mk("div", "qa"); d.appendChild(mk("div", "q", "❓ " + x.q)); d.appendChild(mk("div", "a", x.a ? "💬 " + x.a : "… pas encore de réponse")); po.appendChild(d); });
+  // questions reçues
+  const re = $("recues"); re.textContent = "";
+  if (!(s.recues || []).length) re.appendChild(mk("p", "muted", "Pas encore de question. Ça viendra… 👀"));
+  (s.recues || []).forEach(x => {
+    const d = mk("div", "qa"); d.appendChild(mk("div", "q", "🎅 Ton Père Noël secret demande : " + x.q));
+    const f = document.createElement("form"); f.className = "row"; f.style.marginTop = "8px";
+    const inp = mk("input", "field"); inp.maxLength = 400; inp.value = x.a || ""; inp.placeholder = "Ta réponse";
+    const b = mk("button", "btn", x.a ? "Modifier" : "Répondre"); b.type = "submit"; b.style.padding = "10px 16px";
+    f.append(inp, b);
+    f.addEventListener("submit", async e => { e.preventDefault(); b.disabled = true; try { const r = await api("santa_answer", { id: x.id, a: inp.value }); if (r.ok) { state = r; render(); } } catch (z) { b.disabled = false; } });
+    d.appendChild(f); re.appendChild(d);
+  });
+  // compte à rebours
+  tick();
+}
+function linkify(el, s) { // un lien https:// devient cliquable, le reste reste du texte
+  String(s).split(/(https:\/\/\S+)/).forEach(part => {
+    if (/^https:\/\//.test(part)) { const a = mk("a", "", part.length > 40 ? part.slice(0, 40) + "…" : part); a.href = part; a.target = "_blank"; a.rel = "noopener"; el.appendChild(a); }
+    else if (part) el.appendChild(document.createTextNode(part));
+  });
+  return el;
+}
+function openGift(instant) {
+  const g = $("gift");
+  if (g.classList.contains("open") && !instant) return;
+  g.classList.add("open"); text($("reveal"), state.cible + " !");
+  text($("giftHint"), "Tu offres un cadeau à…");
+  setTimeout(() => { $("reveal").classList.add("show"); $("revealTxt").classList.remove("hidden"); $("cardCible").classList.remove("hidden"); $("cardAsk").classList.remove("hidden"); }, instant ? 0 : 500);
+  store.set("santa_open_" + tok, "1");
+}
+$("gift").addEventListener("click", () => openGift());
+$("gift").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openGift(); } });
+
+function tick() {
+  const end = new Date((state && state.date) || "2026-12-24T19:00:00+01:00"), c = $("count");
+  const ms = end - new Date();
+  if (ms <= 0) { c.textContent = ""; c.appendChild(mk("p", "", "C'est le jour J ! 🎁")); return; }
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
+  c.textContent = "";
+  [[d, "jours"], [h, "heures"], [m, "min"]].forEach(([n, l]) => { const box = mk("div"); box.appendChild(mk("b", "", n)); box.appendChild(mk("span", "", l)); c.appendChild(box); });
+}
+setInterval(() => state && tick(), 30000);
+
+// ---------- formulaires ----------
+$("wishForm").addEventListener("input", () => { $("wishForm").dataset.touched = "1"; text($("wishOk"), ""); });
+$("wishForm").addEventListener("submit", async e => {
+  e.preventDefault(); $("wishBtn").disabled = true;
+  try {
+    const r = await api("santa_wish", { idees: [...$("ideas").querySelectorAll("input")].map(i => i.value.trim()).filter(Boolean), taille: $("wTaille").value, pas: $("wPas").value });
+    if (r.ok) { delete $("wishForm").dataset.touched; state = r; render(); text($("wishOk"), "C'est enregistré ! Ton Père Noël secret pourra la voir 🎁"); }
+    else text($("wishOk"), "Oups, réessaie.");
+  } catch (x) { text($("wishOk"), "Problème de connexion, réessaie."); }
+  $("wishBtn").disabled = false;
+});
+$("askForm").addEventListener("submit", async e => {
+  e.preventDefault(); const q = $("askQ").value.trim(); if (!q) return;
+  const b = e.submitter || $("askForm").querySelector("button"); b.disabled = true;
+  try { const r = await api("santa_ask", { q }); if (r.ok) { $("askQ").value = ""; state = r; render(); text($("askOk"), "Question envoyée anonymement 🤫"); } }
+  catch (x) { text($("askOk"), "Problème de connexion, réessaie."); }
+  b.disabled = false;
+});
+
+load();
+</script>
+</body>
+</html>
