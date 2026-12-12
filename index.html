@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Secret Santa des frères Raguet 🎅</title>
+<meta name="description" content="Ton lien perso pour découvrir à qui tu offres un cadeau cette année 🎁">
+<meta property="og:title" content="🎅 Secret Santa des frères Raguet">
+<meta property="og:description" content="Ouvre ton cadeau pour découvrir à qui tu offres cette année 🎁">
+<meta property="og:image" content="https://sacharaguet-lang.github.io/secret-santa/apercu.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -192,7 +200,10 @@ const tok = new URLSearchParams(location.search).get("t") || "";
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
                 set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
                 del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
-let pin = store.get("santa_pin_" + tok) || "";
+const AUTO_PIN = "0000"; // pas de code à taper : le lien personnel suffit
+store.del("santa_pin_" + tok); // ancien code éventuel : plus utilisé
+let pin = AUTO_PIN;
+let autoTried = false;
 let state = null;
 
 function show(id) { ["vLoad", "vBad", "vPin", "vMain"].forEach(v => $(v).classList.toggle("hidden", v !== id)); }
@@ -231,7 +242,12 @@ async function load() {
 function handle(res) {
   if (res.error === "bad_link") return show("vBad");
   if (res.nom) text($("hello"), "🎅 Salut " + res.nom + " !");
-  if (res.needPin || res.error === "wrong_pin") {
+  // Pas de code demandé : on le crée / l'envoie automatiquement, une seule fois
+  if ((res.needPin === "create" || res.needPin === "enter" || res.error === "wrong_pin") && !autoTried) {
+    autoTried = true; pin = AUTO_PIN;
+    return api(res.needPin === "create" ? "santa_pin" : "santa_me").then(handle).catch(() => handle({ error: "réseau" }));
+  }
+  if (res.needPin || res.error === "wrong_pin") {   // seulement si un ancien code perso existe encore
     const creating = res.needPin === "create";
     if (!creating) { store.del("santa_pin_" + tok); pin = ""; }
     text($("pinTitle"), creating ? "Choisis ton code secret" : "Ton code secret");
